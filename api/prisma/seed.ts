@@ -1,11 +1,19 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
+// Idempotente: roda em toda subida. Usuários são localizados pelo e-mail e chamados por id fixo;
+// o que já existe não é alterado nem duplicado.
 const prisma = new PrismaClient()
 
+const TICKET_BOLETO = '5eed0000-0000-4000-8000-000000000001'
+const TICKET_PERFIL = '5eed0000-0000-4000-8000-000000000002'
+const TICKET_SENHA = '5eed0000-0000-4000-8000-000000000003'
+
 async function main() {
-  const admin = await prisma.user.create({
-    data: {
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@balcao.dev' },
+    update: {},
+    create: {
       name: 'Admin',
       email: 'admin@balcao.dev',
       passwordHash: await bcrypt.hash('Admin@123', 10),
@@ -13,8 +21,10 @@ async function main() {
     },
   })
 
-  const agent = await prisma.user.create({
-    data: {
+  const agent = await prisma.user.upsert({
+    where: { email: 'agente@balcao.dev' },
+    update: {},
+    create: {
       name: 'Ana Atendente',
       email: 'agente@balcao.dev',
       passwordHash: await bcrypt.hash('Agente@123', 10),
@@ -22,8 +32,10 @@ async function main() {
     },
   })
 
-  const customer = await prisma.user.create({
-    data: {
+  const customer = await prisma.user.upsert({
+    where: { email: 'cliente@balcao.dev' },
+    update: {},
+    create: {
       name: 'Carlos Cliente',
       email: 'cliente@balcao.dev',
       passwordHash: await bcrypt.hash('Cliente@123', 10),
@@ -31,16 +43,22 @@ async function main() {
     },
   })
 
-  await prisma.ticket.create({
-    data: {
+  await prisma.ticket.upsert({
+    where: { id: TICKET_BOLETO },
+    update: {},
+    create: {
+      id: TICKET_BOLETO,
       title: 'Não consigo emitir a segunda via do boleto',
       description: 'Quando clico em segunda via aparece uma tela em branco. Preciso pagar até sexta.',
       customerId: customer.id,
     },
   })
 
-  await prisma.ticket.create({
-    data: {
+  await prisma.ticket.upsert({
+    where: { id: TICKET_PERFIL },
+    update: {},
+    create: {
+      id: TICKET_PERFIL,
       title: 'Erro ao salvar o perfil',
       description: 'Ao alterar o telefone no perfil aparece a mensagem "erro inesperado".',
       status: 'in_progress',
@@ -55,8 +73,11 @@ async function main() {
     },
   })
 
-  await prisma.ticket.create({
-    data: {
+  await prisma.ticket.upsert({
+    where: { id: TICKET_SENHA },
+    update: {},
+    create: {
+      id: TICKET_SENHA,
       title: 'Dúvida sobre troca de senha',
       description: 'Qual o tamanho mínimo de senha que o sistema aceita?',
       status: 'resolved',
