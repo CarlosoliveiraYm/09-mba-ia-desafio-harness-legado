@@ -1,0 +1,9 @@
+import { Router } from 'express'
+
+const router = Router()
+
+router.get('/', (_req, res) => {
+  res.status(404).json({ error: 'not_found', message: 'Nada aqui' })
+})
+
+export default router

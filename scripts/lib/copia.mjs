@@ -8,7 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const ESTADO_DIR = path.join(ROOT, '.balcao')
+const ESTADO_DIR = path.join(ROOT, '.balcao')
 export const LOGS_DIR = path.join(ESTADO_DIR, 'logs')
 export const UPLOADS_DIR = path.join(ESTADO_DIR, 'uploads')
 const ESTADO_ARQ = path.join(ESTADO_DIR, 'state.json')
@@ -20,7 +20,7 @@ const nomePasta = path
   .replace(/^-+|-+$/g, '')
   .slice(0, 30)
 const hash = createHash('sha1').update(ROOT).digest('hex').slice(0, 6)
-export const SLUG = `${nomePasta || 'copia'}-${hash}`
+const SLUG = `${nomePasta || 'copia'}-${hash}`
 export const PROJETO = `balcao-${SLUG}`
 
 export function versaoNodeOk(minimo = 22) {
@@ -73,7 +73,7 @@ function livreEm(port, host) {
   })
 }
 
-export async function portaLivre(port) {
+async function portaLivre(port) {
   return (await livreEm(port, '0.0.0.0')) && (await livreEm(port, '::'))
 }
 
@@ -97,7 +97,7 @@ function vivo(pid) {
 }
 
 // Só considera "nosso" o processo cuja linha de comando cita esta cópia.
-export function processoDaCopia(pid) {
+function processoDaCopia(pid) {
   if (!pid || !vivo(pid)) return false
   const r = spawnSync('ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' })
   return r.status === 0 && r.stdout.includes(ROOT + path.sep)

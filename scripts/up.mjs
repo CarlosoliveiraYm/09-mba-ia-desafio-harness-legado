@@ -102,6 +102,9 @@ estado.pids = {
 }
 salvarEstado(estado)
 
+// Hook de pre-commit ativo nesta cópia (e nas worktrees do mesmo repositório).
+rodar('git', ['config', 'core.hooksPath', '.githooks'])
+
 await aguardar('API', `${urlApi}/api/health`, 'api')
 await aguardar('front', urlWeb, 'web')
 await esperar(1000)

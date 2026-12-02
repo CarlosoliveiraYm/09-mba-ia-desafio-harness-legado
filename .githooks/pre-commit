@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pre-commit do Balcão: bloqueia o commit se tipo, lint ou regras de import falharem.
+#   tipo    -> tsc --noEmit em api/ e web/            (G1)
+#   lint    -> eslint api web                          (G2, G5, R1, R3, R4)
+#   imports -> dependency-cruiser api/src web          (G4, G6, G7, G8, G9, R2)
+# Ativado por `npm run up` (git config core.hooksPath .githooks). Testes e código morto: `npm run gates`.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec node scripts/gates.mjs --quick
