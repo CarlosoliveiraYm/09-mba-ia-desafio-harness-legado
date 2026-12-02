@@ -154,6 +154,27 @@ async function knip() {
       }
     }
   }
+  return [...v, ...tagsQueEscondem()]
+}
+
+// O knip sempre ignora exports marcados com @public, @beta ou @alias no JSDoc, sem opção para desligar.
+// Na prática é um comentário de supressão do G10, então a tag em api/src ou web/src já é violação.
+function tagsQueEscondem() {
+  const v = []
+  const varrer = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      const arq = `${dir}/${e.name}`
+      if (e.isDirectory()) varrer(arq)
+      else if (/\.(ts|tsx|mts|cts)$/.test(e.name)) {
+        const texto = fs.readFileSync(path.join(ROOT, arq), 'utf8')
+        for (const bloco of texto.match(/\/\*\*[\s\S]*?\*\//g) ?? []) {
+          const tag = bloco.match(/@(public|beta|alias)\b/)
+          if (tag) v.push({ id: 'G10', arquivo: arq, detalhe: `tag @${tag[1]} no JSDoc esconde export sem uso do knip` })
+        }
+      }
+    }
+  }
+  for (const dir of ['api/src', 'web/src']) varrer(dir)
   return v
 }
 

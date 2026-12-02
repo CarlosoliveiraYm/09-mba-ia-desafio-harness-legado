@@ -19,7 +19,7 @@ Orquestrador: `scripts/gates.mjs`. Atalhos: `npm run lint`, `npm run deps`, `npm
 
 | ID | Regra | Ferramenta (config) |
 |---|---|---|
-| G1 | Zero erro de tipo em `api/` e `web/` | `tsc --noEmit` de cada pacote (`api/tsconfig.json`, `web/tsconfig.json`) |
+| G1 | Zero erro de tipo em `api/` e `web/` | `tsc --noEmit` de cada pacote (`api/tsconfig.json`, `web/tsconfig.json`, que inclui `vite.config.ts`) |
 | G2 | Lint sem erro nem warning (variável/import sem uso, `any` explícito, hooks do React) | ESLint + typescript-eslint (`eslint.config.mjs`), `noInlineConfig` |
 | G3 | Testes unitários `api/src/**/*.test.ts` passam | vitest (`api/vitest.config.mts`) |
 | G4 | `api/src/http/` não importa `@prisma/client` nem `api/src/repositories/` | dependency-cruiser (`.dependency-cruiser.cjs`) |
@@ -28,7 +28,7 @@ Orquestrador: `scripts/gates.mjs`. Atalhos: `npm run lint`, `npm run deps`, `npm
 | G7 | `openai` só em `api/src/integrations/` | dependency-cruiser |
 | G8 | `web/` não importa nada de `api/` (nem `import type`) | dependency-cruiser |
 | G9 | Nenhum import circular em `api/src/` e `web/src/` (uma linha por arquivo do ciclo) | dependency-cruiser |
-| G10 | Nenhum arquivo, export (inclusive tipo) ou dependência sem uso em `api/` e `web/` | knip (`knip.json`) |
+| G10 | Nenhum arquivo, export (inclusive tipo) ou dependência sem uso em `api/` e `web/` | knip (`knip.json`); tag `@public`/`@beta`/`@alias` no JSDoc também é G10, porque o knip sempre ignora esses exports |
 | R1 | Nenhum endereço fixo (host, URL, porta 4000/5173/5432, `/tmp/`) fora de `config/` | ESLint, `balcao/R1` |
 | R2 | `api/src/jobs/` não importa `@prisma/client` nem `api/src/repositories/` | dependency-cruiser |
 | R3 | `api/prisma/**` (seed) não usa `create`/`createMany`/`$executeRaw`: só `upsert` | ESLint, `balcao/R3` |
