@@ -51,6 +51,9 @@ module.exports = {
   ],
   options: {
     tsPreCompilationDeps: true,
+    // Só doNotFollow. NÃO use `exclude` com node_modules: ele apaga as dependências de pacotes npm antes das
+    // regras e desliga G6 (express/multer), G7 (openai) e R2 (@prisma/client) sem aviso (docs/incidentes.md, I1).
+    // Mexeu aqui? Rode `bash kit-gates/verificar.sh . "npm run gates"`.
     doNotFollow: { path: 'node_modules' },
     moduleSystems: ['es6', 'cjs', 'tsd'],
     enhancedResolveOptions: {
