@@ -1,7 +1,8 @@
-import { app } from './http/app'
+import { createApiServices, runtimeConfig } from './composition'
+import { createApp } from './http/app'
 
-const port = process.env.PORT || 4000
+const app = createApp(createApiServices(), { corsOrigin: runtimeConfig.corsOrigin })
 
-app.listen(port, () => {
-  console.log(`API rodando em http://localhost:${port}`)
+app.listen(runtimeConfig.port, () => {
+  console.log(`API rodando na porta ${runtimeConfig.port}`)
 })

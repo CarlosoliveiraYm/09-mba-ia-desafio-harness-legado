@@ -30,3 +30,32 @@ export interface CurrentUser {
   id: string
   role: Role
 }
+
+export function formatTicketRef(ticket: { id: string; title: string }) {
+  return `#${ticket.id.slice(0, 8)} (${ticket.title})`
+}
+
+export interface ReplyWithAuthor {
+  id: string
+  ticketId: string
+  authorId: string
+  body: string
+  createdAt: Date
+  author: { id: string; name: string; role: Role }
+}
+
+export interface AttachmentRecord {
+  id: string
+  ticketId: string
+  uploaderId: string
+  originalName: string
+  storedName: string
+  mimeType: string
+  sizeBytes: number
+  createdAt: Date
+}
+
+export interface TicketDetails extends Ticket {
+  replies: ReplyWithAuthor[]
+  attachments: AttachmentRecord[]
+}

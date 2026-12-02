@@ -1,32 +1,44 @@
-import { NextFunction, Request, Response } from 'express'
-import jwt from 'jsonwebtoken'
+import type { NextFunction, Request, RequestHandler, Response } from 'express'
+import type { CurrentUser, Role } from '../../domain/ticket'
+import type { TokenService } from '../../services/token-service'
+import { HttpError } from '../errors'
 
-const secret = process.env.JWT_SECRET || 'dev-secret'
-
-export function signToken(user: { id: string; role: string }) {
-  return jwt.sign({ sub: user.id, role: user.role }, secret, { expiresIn: '8h' })
-}
-
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization
-  if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'unauthorized', message: 'Token ausente' })
-  }
-  try {
-    const payload: any = jwt.verify(header.slice(7), secret)
-    ;(req as any).user = { id: payload.sub, role: payload.role }
-    next()
-  } catch (err) {
-    return res.status(401).json({ error: 'unauthorized', message: 'Token inválido' })
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: CurrentUser
   }
 }
 
-export function requireRole(...roles: string[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user
-    if (!user || !roles.includes(user.role)) {
-      return res.status(403).json({ error: 'forbidden', message: 'Sem permissão' })
+// Usuário autenticado da requisição; só chame depois de requireAuth.
+export function currentUser(req: Request): CurrentUser {
+  if (!req.user) throw new HttpError(401, 'unauthorized', 'Token ausente')
+  return req.user
+}
+
+export function createAuthMiddleware(tokens: Pick<TokenService, 'verify'>) {
+  const requireAuth: RequestHandler = (req, _res, next) => {
+    const header = req.headers.authorization
+    if (!header || !header.startsWith('Bearer ')) {
+      return next(new HttpError(401, 'unauthorized', 'Token ausente'))
+    }
+    try {
+      req.user = tokens.verify(header.slice(7))
+    } catch (err) {
+      return next(err)
     }
     next()
   }
+
+  function requireRole(...roles: Role[]) {
+    return (req: Request, _res: Response, next: NextFunction) => {
+      if (!req.user || !roles.includes(req.user.role)) {
+        return next(new HttpError(403, 'forbidden', 'Sem permissão'))
+      }
+      next()
+    }
+  }
+
+  return { requireAuth, requireRole }
 }
+
+export type AuthMiddleware = ReturnType<typeof createAuthMiddleware>
