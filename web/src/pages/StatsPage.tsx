@@ -22,18 +22,18 @@ function StatsTable({ title, data, labels }: { title: string; data: Record<strin
 }
 
 export default function StatsPage() {
-  const user = getCurrentUser()
+  const role = getCurrentUser()?.role
   const [stats, setStats] = useState<Stats | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (user?.role !== 'admin') return
+    if (role !== 'admin') return
     getStats()
       .then(setStats)
       .catch((err) => setError(err.message))
-  }, [])
+  }, [role])
 
-  if (user?.role !== 'admin') return <p className="error">Acesso restrito ao admin.</p>
+  if (role !== 'admin') return <p className="error">Acesso restrito ao admin.</p>
   if (error) return <p className="error">{error}</p>
   if (!stats) return <p>Carregando...</p>
 
