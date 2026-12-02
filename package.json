@@ -12,7 +12,8 @@
     "gates": "node scripts/gates.mjs",
     "lint": "eslint api web",
     "deps": "depcruise api/src web --config .dependency-cruiser.cjs",
-    "deadcode": "knip"
+    "deadcode": "knip",
+    "remover-dependencia": "node scripts/remover-dependencia.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
