@@ -58,3 +58,29 @@ transitivas que ficaram órfãs, sem tocar no resto, e roda `npm ci`. O `AGENTS.
 usar esse comando. Remover o `axios` do front com ele tirou o pacote e as 26 transitivas, sem nenhuma outra linha alterada.
 
 **Commit:** `a422363` (script). A regra no AGENTS.md entrou em `5c2f071`.
+
+## I5 — O front de uma cópia podia falar com a API de outra sem dar erro
+
+**O que aconteceu.** Ao concentrar o `import.meta.env` em `web/src/config/env.ts` (G5), o agente manteve o
+fallback que já existia no código original: `import.meta.env.VITE_API_URL || 'http://localhost:4000'`. Nenhum gate
+reclamou, porque `config/` é justamente onde endereço pode ficar (R1). O problema só apareceu ao testar com duas
+cópias no ar (API 4000/front 5173 e API 4001/front 5174). Se faltar o `web/.env.local` de uma segunda cópia, o front
+dela passa a chamar a API da primeira. Login e chamados funcionam normalmente, só que no banco errado: nada
+quebra e nada avisa. O agente também tinha encerrado a tarefa sem fazer login pelo navegador; até então só havia
+testado a API com curl, o que não mostra para onde o front aponta.
+
+**Como foi conferido.** Com as duas cópias no ar, a verificação teve três partes:
+- **CORS:** um preflight de cada origem em cada API mostrou que cada uma só libera o front da própria cópia.
+- **Isolamento:** o token de uma cópia recebe 401 na outra.
+- **Navegador:** no Chrome headless (Playwright), o cliente entrou nos dois fronts, abriu um chamado e viu a tela
+  trocar "Em triagem" por "Financeiro / prioridade Urgente". Contando só as chamadas fetch/XHR, cada front chamou
+  apenas a API da própria cópia.
+
+**Mudança no harness.** `env.ts` não tem mais fallback. Sem `VITE_API_URL`, o front para com a mensagem
+`VITE_API_URL não definida: rode npm run up...`. Uma conferência posterior achou o mesmo problema na API, escondido
+em `.default(...)` do zod em vez de `||`: `api/src/config/env.ts` tinha `PORT=4000`, `CORS_ORIGIN=http://localhost:5173`
+e `UPLOAD_DIR=/tmp/balcao/uploads`. Sem o `api/.env`, duas cópias dividiriam a mesma pasta de anexos. Esses três
+valores passaram a ser obrigatórios, como o `DATABASE_URL`. **Lacuna:** nenhum gate impede que um default de
+endereço volte em `config/`. Por enquanto, isso só é pego testando com duas cópias.
+
+**Commits:** `427717b` (front) e `069a0d5` (API).
